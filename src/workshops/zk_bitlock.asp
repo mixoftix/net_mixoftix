@@ -303,49 +303,65 @@
     </table>
   </div>
 
-  <!-- PANEL 3: TRANSACTION FLOW & PROTOCOL TRACE LOG -->
-  <div class="panel">
-    <h2>3. Alice &amp; Bob Transaction Flow</h2>
-    <div class="grid-2">
-      <div>
-        <h3>Step A: Bob Sends 100 Coins to Alice (<code>tnx_1</code>)</h3>
-        <p>Bob spends <code>utxo_0</code> (150), sends 100 to <code>A_Alice</code>, rotates his 50 change into fresh lock <code>C_B,1</code>, and burns <code>r_B,0</code>.</p>
-        <button id="btnBobSend" disabled>Sign &amp; Broadcast tnx_1 (Bob &rarr; Alice)</button>
-        <span class="label">Transaction Digest (x_1)</span>
-        <div class="mono" id="tx1DigestOut">-</div>
-        <span class="label">Blinded Signature: the_sign_1</span>
-        <div class="mono" id="tx1SignOut">-</div>
-        <span class="label">Verification Result</span>
-        <div class="mono" id="tx1StatusOut">-</div>
-      </div>
-
-      <div>
-        <h3>Step B: Alice Claims Her First Coins (<code>tnx_2</code>)</h3>
-        <p>Alice claims <code>utxo_1</code> (100), pays Merchant 40, locks her 60 change under unlinkable <code>C_A,1</code>, and burns <code>r_A,0</code>.</p>
-        <button id="btnAliceClaim" disabled>Sign &amp; Broadcast tnx_2 (Alice Claim)</button>
-        <span class="label">Transaction Digest (x_2)</span>
-        <div class="mono" id="tx2DigestOut">-</div>
-        <span class="label">Blinded Signature: the_sign_2</span>
-        <div class="mono" id="tx2SignOut">-</div>
-        <span class="label">Verification Result</span>
-        <div class="mono" id="tx2StatusOut">-</div>
-      </div>
-    </div>
-
-    <h3 style="margin-top:18px;">Full Step-by-Step Protocol Log (Formula &rarr; Actual &rarr; Output &rarr; Scope)</h3>
-    <button id="btnClearProtocolLog" class="secondary" style="padding:4px 10px; font-size:12px;">Clear Log</button>
-    <div class="trace-box" id="protocolTraceLog">Waiting for wallet generation...</div>
-  </div>
-
-  <!-- PANEL 4: ADVERSARIAL ATTACK LAB -->
-  <div class="panel">
-    <h2>4. Adversarial Lab: Jack's Attack Trace Log</h2>
-    <p>Test preimage forgery and mempool transaction hijacking against Alice's live <code>utxo_1</code> (100 coins):</p>
-    <button id="btnJackClone" class="danger" disabled>Attack 1: Jack Generates Fake Key &amp; Salt for A_Alice</button>
-    <button id="btnJackTamper" class="danger" disabled>Attack 2: Jack Hijacks tnx_2 Output Address</button>
-    <button id="btnClearJackLog" class="secondary" style="padding:4px 10px; font-size:12px;">Clear Jack Log</button>
-    <div class="trace-box" id="jackTraceLog">Run Step A first so Alice holds unclaimed utxo_1 (100 coins).</div>
-  </div>
+	<!-- PANEL 3: DYNAMIC MULTI-ROUND TRANSACTION FLOW -->
+	<div class="panel">
+	  <h2>3. Alice &amp; Bob Multi-Round Transaction Flow</h2>
+	  <p>Enter any amount up to a wallet's spendable balance and send coins between <strong>Alice</strong>, <strong>Bob</strong>, or <strong>Merchant</strong>. Once a wallet's balance reaches <strong>0</strong>, its controls lock until you click <strong>Reset Simulation</strong>.</p>
+	
+	  <div class="grid-2">
+		<div>
+		  <h3>Bob's Outgoing Transfer &mdash; <span id="bobBalanceBadge" class="badge-ok">0 coins</span></h3>
+		  <span class="label">Recipient Address</span>
+		  <select id="bobRecipientSelect" disabled style="width:100%; padding:6px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:4px; margin-top:4px;">
+			<option value="ALICE">Alice (Active ZKP Lock)</option>
+			<option value="MERCHANT">Merchant (External Sink Address)</option>
+		  </select>
+		  <span class="label">Amount to Send (Coins)</span>
+		  <input type="number" id="bobSendAmount" min="1" max="150" value="100" disabled style="width:100%; box-sizing:border-box; padding:6px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:4px; margin-top:4px;" />
+		  <button id="btnBobSend" disabled>Sign &amp; Broadcast Bob Tx</button>
+	
+		  <span class="label">Latest Bob Tx Digest (x_n)</span>
+		  <div class="mono" id="tx1DigestOut">-</div>
+		  <span class="label">Blinded Signature: the_sign</span>
+		  <div class="mono" id="tx1SignOut">-</div>
+		  <span class="label">Verification Result</span>
+		  <div class="mono" id="tx1StatusOut">-</div>
+		</div>
+	
+		<div>
+		  <h3>Alice's Outgoing Transfer &mdash; <span id="aliceBalanceBadge" class="badge-err">0 coins</span></h3>
+		  <span class="label">Recipient Address</span>
+		  <select id="aliceRecipientSelect" disabled style="width:100%; padding:6px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:4px; margin-top:4px;">
+			<option value="BOB">Bob (Active ZKP Lock)</option>
+			<option value="MERCHANT">Merchant (External Sink Address)</option>
+		  </select>
+		  <span class="label">Amount to Send (Coins)</span>
+		  <input type="number" id="aliceSendAmount" min="1" max="150" value="40" disabled style="width:100%; box-sizing:border-box; padding:6px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:4px; margin-top:4px;" />
+		  <button id="btnAliceClaim" disabled>Sign &amp; Broadcast Alice Tx</button>
+	
+		  <span class="label">Latest Alice Tx Digest (x_n)</span>
+		  <div class="mono" id="tx2DigestOut">-</div>
+		  <span class="label">Blinded Signature: the_sign</span>
+		  <div class="mono" id="tx2SignOut">-</div>
+		  <span class="label">Verification Result</span>
+		  <div class="mono" id="tx2StatusOut">-</div>
+		</div>
+	  </div>
+	
+	  <h3 style="margin-top:18px;">Full Step-by-Step Protocol Log (Formula &rarr; Actual &rarr; Output &rarr; Scope)</h3>
+	  <button id="btnClearProtocolLog" class="secondary" style="padding:4px 10px; font-size:12px;">Clear Log</button>
+	  <div class="trace-box" id="protocolTraceLog">Waiting for wallet generation...</div>
+	</div>
+	
+	<!-- PANEL 4: ADVERSARIAL ATTACK LAB -->
+	<div class="panel">
+	  <h2>4. Adversarial Lab: Jack's Attack Trace Log</h2>
+	  <p>Active Unspent Target UTXO: <strong id="jackTargetBadge">None (Generate wallets first)</strong></p>
+	  <button id="btnJackClone" class="danger" disabled>Attack 1: Jack Generates Fake Key &amp; Salt for Active Lock</button>
+	  <button id="btnJackTamper" class="danger" disabled>Attack 2: Jack Hijacks Mempool Output Address</button>
+	  <button id="btnClearJackLog" class="secondary" style="padding:4px 10px; font-size:12px;">Clear Jack Log</button>
+	  <div class="trace-box" id="jackTraceLog">Generate wallets so an unspent UTXO is live on the DAG.</div>
+	</div>
 
 	<!-- PANEL 5: REFINED TAKEAWAYS & ENGINEERING NOTES -->
 	<div class="panel">
