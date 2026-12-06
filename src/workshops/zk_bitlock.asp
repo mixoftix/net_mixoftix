@@ -206,6 +206,18 @@
 	  <p style="margin:0;"><strong>ZK-BitLock</strong> protects UTXO-based blockchains against quantum and key-extraction attacks without bloating on-chain storage by cloaking the signer's public key behind a <strong>32-byte SHA-256 lock</strong> at rest and verifying spends through a native <strong>Zero-Knowledge Proof (ZKP)</strong> layer. Instead of revealing a reusable public key when spending coins, each transaction rotates to a fresh one-time session salt (<code>r<sub>n</sub></code>) and proves ownership of the underlying private key&mdash;whether a quantized <strong>Modular Neural Network</strong> or a classic <strong>secp256k1 ECC</strong> keypair&mdash;without ever exposing raw keys or neural weights on-chain or in the mempool.</p>
 	</div>
 
+<!-- OPEN RESEARCH & AUDIT SCOPE -->
+<div class="panel">
+  <h2>Open Research</h2>
+  <ul>
+    <li><strong>Interactive Research Prototype:</strong> <strong>ZK-BitLock</strong> is an open architectural blueprint and research laboratory prototype&mdash;not battle-tested production cryptography. Independent cryptanalysis, circuit review, and parameter feedback are actively invited.</li>
+    <li><strong>Open Source Verifier &amp; Signer Modules:</strong> Full client-side source code for the <code>F<sub>251</sub></code> STARK verifier, 96-byte X-only <code>secp256k1</code> prover, and dual signature engines is published for direct audit in the <a href="https://github.com/mixoftix/net_mixoftix/tree/main/src/workshops" target="_blank" rel="noopener noreferrer">Mixoftix Workshops GitHub Repository</a> (<code>zk_bitlock_verifier_stark.js</code>, <code>zk_bitlock_verifier_pedersen.js</code>, <code>zk_bitlock_signatures_ecc.js</code>, <code>zk_bitlock_signatures_nn.js</code>, and <code>zk_bitlock.js</code>) [0.1.79].</li>
+    <li><strong>Consensus Deployment Path:</strong> Unlike forkless Bitcoin Script workarounds such as PQSB, deploying a native ZKP key-cloaking layer on Bitcoin requires a soft-fork verifier opcode (e.g., a Tapscript <code>OP_SUCCESSx</code> upgrade tested on <code>regtest</code> and <code>signet</code> with strict witness-weight accounting), whereas a clean-slate DAG or Layer-1 ledger can adopt it natively.</li>
+    <li><strong>Core ZKP Wrapper vs. Exploratory NN Track:</strong> The 32-byte SHA-256 UTXO lock and ZKP wrapper operate immediately with standard cryptographic witnesses (such as <code>secp256k1</code> keys or hash preimages), while the quantized <strong>Modular Neural Network</strong> signer is an experimental research track requiring formal EUF-CMA security reductions and deeper cryptanalysis.</li>
+  </ul>
+</div>
+
+
   <!-- DUAL ENGINE SELECTION -->
   <div class="panel">
     <strong>1. Select Inner Signature Engine (Cloaked Inside the ZKP Wrapper):</strong><br/>
@@ -340,7 +352,7 @@
 	  <h2>5. Key Takeaways &amp; Engineering Notes</h2>
 	  <ul>
 		<li><strong>Zero Public Key Exposure &amp; One-Time Lock Rotation:</strong> Unspent UTXOs sit behind 32-byte SHA-256 locks (<code>L<sub>n</sub> = SHA256(C<sub>n</sub>)</code>) with zero exposed curve points; every change output rotates to a fresh session salt (<code>r<sub>n+1</sub></code>) so spent commitments are permanently burned.</li>
-		<li><strong>Why Modular NNs Resist Surrogate Cloning:</strong> Wrapping neural activations modulo <code>251</code> removes smooth gradients, while secret per-transaction salts (<code>r<sub>n</sub></code>) and output hashing (<code>the_sign</code>) prevent attackers from collecting clean <code>(input, output)</code> training pairs.</li>
+		<li><strong>Why Modular NNs Resist Surrogate Cloning:</strong> Wrapping neural activations modulo <code>251</code> removes smooth gradients, while user-defined network dimensions (custom layer depth and width), secret per-transaction salts (<code>r<sub>n</sub></code>), and output hashing (<code>the_sign</code>) conceal the model topology and prevent attackers from collecting clean <code>(input, output)</code> training pairs.</li>
 		<li><strong>Engineering Trade-off &mdash; Inner Signer (NN vs. ECC):</strong> If your only goal is minimizing ZK gate count for a static random key, a hidden <code>secp256k1</code> scalar is cheaper to prove. Choosing a <strong>Modular Neural Network</strong> trades higher matrix-multiplication circuit cost for fault/noise tolerance, programmable anomaly guardrails inside the private key, and non-group post-quantum math.</li>
 		<li><strong>Engineering Trade-off &mdash; ZKP Backend (ZK-STARK vs. 96B ECC):</strong> Pure hash-based <strong>ZK-STARKs</strong> remove all elliptic-curve assumptions (quantum-safe both at rest and in flight) but require ~840 B in this 4-query educational prototype (~15&ndash;45 KB at 128-bit production soundness, or ~30&ndash;45 B/tx when recursively batched). The <strong>96-Byte Standalone ECC</strong> mode (<code>C<sub>n</sub> [32B] || e [32B] || s [32B]</code>) keeps permanent zero-trust archival proofs compact at 96 bytes/tx (or ~64 B/tx with optional block/tree half-aggregation <code>S<sub>batch</sub></code>), relying on discrete-log hardness only during the brief mempool confirmation window.</li>
 	  </ul>
