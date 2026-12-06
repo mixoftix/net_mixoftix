@@ -105,6 +105,8 @@
 				<br>
 				<a href="/workshops/entropy_lab_dice_to_prvkey.asp" >Dice to Private Key (Entropy Lab)</a>
 				<br>
+				<a href="/workshops/zk_bitlock.asp" >Understanding ZK-BitLock</a>
+				<br>
 				<br>
 				<a href="/workshops/block_consistency.asp" >Block Consistency</a>
 				<br>
